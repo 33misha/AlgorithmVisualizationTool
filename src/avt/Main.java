@@ -17,6 +17,8 @@ public class Main {
     private final JPanel screens = new JPanel(cardLayout);
     private final ConsolePanel consolePlayground = new ConsolePanel(
             () -> cardLayout.show(screens, "welcome"));
+    private final BubbleSortPanel bubbleSort = new BubbleSortPanel(
+            () -> cardLayout.show(screens, "menu"));
     private final JLabel previewTitle = new JLabel("", SwingConstants.CENTER);
     private final JLabel previewDescription = new JLabel("", SwingConstants.CENTER);
 
@@ -29,12 +31,14 @@ public class Main {
         screens.add(buildMenuScreen(), "menu");
         screens.add(buildPreviewScreen(), "preview");
         screens.add(consolePlayground, "console");
+        screens.add(bubbleSort, "bubbleSort");
 
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent event) {
                 consolePlayground.stopSession();
+                bubbleSort.finishPendingSwap();
             }
         });
         window.setMinimumSize(new Dimension(760, 560));
@@ -108,7 +112,6 @@ public class Main {
         addChoice(choices, "Queue", "Chapter 4 · Stacks and queues");
         addChoice(choices, "Linked List", "Chapter 5 · Linked lists");
         addChoice(choices, "Merge Sort", "Chapter 6 · Recursion");
-        addChoice(choices, "Quick Sort", "Chapter 7 · Advanced sorting");
 
         JButton back = button("Back");
         back.addActionListener(event -> cardLayout.show(screens, "welcome"));
@@ -164,6 +167,10 @@ public class Main {
     }
 
     private void openPreview(String name, String chapter) {
+        if ("Bubble Sort".equals(name)) {
+            cardLayout.show(screens, "bubbleSort");
+            return;
+        }
         previewTitle.setText(name);
         previewDescription.setText(chapter + " · Visualization coming soon");
         cardLayout.show(screens, "preview");

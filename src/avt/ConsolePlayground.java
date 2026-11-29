@@ -15,13 +15,11 @@ public class ConsolePlayground {
                            "[2] Stack \n" +
                            "[3] Queue \n" +
                            "[4] Linked List \n" +
-                           "[5] Merge Sort \n" +
-                           "[6] Quick Sort \n");
-
-        // This method runs in the app's console page and can also run directly.
-        // Use System.out.print/println for text and new Scanner(System.in) for input.
-        // TODO: Write your welcome text and instructions here.
-        // TODO: Add your algorithm choices and input prompts when you are ready.
+                           "[5] Merge Sort \n");
+        System.out.print("Enter Choice Number: ");
+        int input = scanner.nextInt();
+        scanner.nextLine();
+        
     }
     public static void breakLine(){
         System.out.println(" - - - - - - - - - - - - ");

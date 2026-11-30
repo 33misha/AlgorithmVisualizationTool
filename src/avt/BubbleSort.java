@@ -1,4 +1,5 @@
 package avt;
+import java.util.Scanner;
 
 public class BubbleSort {
     private long[] sortedArray;
@@ -14,8 +15,10 @@ public class BubbleSort {
         }
         sortedArray[currentLength] = value;
         currentLength++;
+        breakLine();
         System.out.println("  * * * New Array * * * ");
         display();
+        
     }
     public void display() {
         breakLine();
@@ -24,7 +27,7 @@ public class BubbleSort {
         }
         System.out.println("");
         for(int i = 0 ; i<currentLength; i++){
-            System.out.print(" [" + i + "] ");
+            System.out.print(" [ " + i + " ] ");
         }
         System.out.println();
         breakLine();
@@ -34,11 +37,12 @@ public class BubbleSort {
         sortedArray[a] = sortedArray[b];
         sortedArray[b] = temp;
         System.out.println("Swapping values " + sortedArray[a] + " and " + sortedArray[b] + ".");
+        System.out.println();
+        breakLine();
         System.out.println("  * * * New Array * * * ");
         display();
-        
     }
-    public void bubbleSort(){
+    public void bubbleSort(Scanner scanner){
         int out, in;
         System.out.println("Running Bubble Sort...");
         for(out = currentLength-1 ; out>0 ; out--){
@@ -47,12 +51,14 @@ public class BubbleSort {
                 display();
                 if(sortedArray[in] > sortedArray[in + 1]){
                     swap(in, in + 1);
-                }
+                } else System.out.println("-- No swap needed");
+                System.out.println("Press Enter to continue.");
+                scanner.nextLine();
             }
         }
 
     }
     public void breakLine(){
-        System.out.println(" - - - - - - - - - - - - ");
+        System.out.println("- - - - - - - - - - - - - - - - -");
     }
 }

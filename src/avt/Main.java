@@ -1,9 +1,9 @@
 package avt;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import javax.swing.*;
 
 public class Main {
     private static final Color BACKGROUND = new Color(18, 24, 38);

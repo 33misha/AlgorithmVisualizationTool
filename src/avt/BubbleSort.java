@@ -15,7 +15,6 @@ public class BubbleSort {
         }
         sortedArray[currentLength] = value;
         currentLength++;
-        breakLine();
         System.out.println("  * * * New Array * * * ");
         display();
         
@@ -33,12 +32,11 @@ public class BubbleSort {
         breakLine();
     }
     private void swap(int a, int b){
+        System.out.println("Swapping values " + sortedArray[a] + " and " + sortedArray[b] + ".");
         long temp = sortedArray[a];
         sortedArray[a] = sortedArray[b];
         sortedArray[b] = temp;
-        System.out.println("Swapping values " + sortedArray[a] + " and " + sortedArray[b] + ".");
         System.out.println();
-        breakLine();
         System.out.println("  * * * New Array * * * ");
         display();
     }
@@ -54,6 +52,7 @@ public class BubbleSort {
                 } else System.out.println("-- No swap needed");
                 System.out.println("Press Enter to continue.");
                 scanner.nextLine();
+                System.out.println();
             }
         }
 

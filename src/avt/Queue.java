@@ -26,7 +26,7 @@ public class Queue {
         }
         queArray[++rear] = num;
         nItems++;
-        System.out.println("| Inserted " + num + " at " + rear);
+        System.out.println("Inserted " + num + " at index " + rear + ".");
         displayQueue();
     }
     public long remove(Scanner scanner){
@@ -39,9 +39,9 @@ public class Queue {
             front = 0;
         }
         nItems--;
-        System.out.println("Removed " + temp);
+        System.out.println("Removed " + temp + ".");
         displayQueue();
-        System.out.println("Click Enter to continue: ");
+        System.out.println("Press Enter to continue.");
         scanner.nextLine();
         return temp;
     }
@@ -50,8 +50,8 @@ public class Queue {
             System.out.println("Peek Failed - Queue Empty");
             return;
         }
-        System.out.println(queArray[front]);
-        System.out.println("Press Enter to continue: ");
+        System.out.println("Front value: " + queArray[front]);
+        System.out.println("Press Enter to continue.");
         scanner.nextLine();
     }
     public boolean isEmpty(){
@@ -81,9 +81,9 @@ public class Queue {
             System.out.print(" [ " + i + "  ] ");
         }
         System.out.println();
-        System.out.println("Front index : " + front);
-        System.out.println("Rear index : " + rear);
-        System.out.println("Items count : " + nItems + "/" + maxSize);
+        System.out.println("Front index: " + front);
+        System.out.println("Rear index: " + rear);
+        System.out.println("Items count: " + nItems + "/" + maxSize);
         breakLine();
         
     }

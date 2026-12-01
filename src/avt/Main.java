@@ -19,6 +19,16 @@ public class Main {
             () -> cardLayout.show(screens, "welcome"));
     private final BubbleSortPanel bubbleSort = new BubbleSortPanel(
             () -> cardLayout.show(screens, "menu"));
+    private final QueuePanel queue = new QueuePanel(
+            () -> cardLayout.show(screens, "menu"));
+    private final MergeSortPanel mergeSort = new MergeSortPanel(
+            () -> cardLayout.show(screens, "menu"));
+    private final SelectionSortVisualization selectionSort = new SelectionSortVisualization(
+            () -> cardLayout.show(screens, "menu"));
+    private final StackVisualization stack = new StackVisualization(
+            () -> cardLayout.show(screens, "menu"));
+    private final LinkedListVisualization linkedList = new LinkedListVisualization(
+            () -> cardLayout.show(screens, "menu"));
     private final JLabel previewTitle = new JLabel("", SwingConstants.CENTER);
     private final JLabel previewDescription = new JLabel("", SwingConstants.CENTER);
 
@@ -32,6 +42,11 @@ public class Main {
         screens.add(buildPreviewScreen(), "preview");
         screens.add(consolePlayground, "console");
         screens.add(bubbleSort, "bubbleSort");
+        screens.add(queue, "queue");
+        screens.add(mergeSort, "mergeSort");
+        screens.add(selectionSort, "selectionSort");
+        screens.add(stack, "stack");
+        screens.add(linkedList, "linkedList");
 
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.addWindowListener(new WindowAdapter() {
@@ -39,6 +54,9 @@ public class Main {
             public void windowClosing(WindowEvent event) {
                 consolePlayground.stopSession();
                 bubbleSort.finishPendingSwap();
+                queue.finishAnimation();
+                mergeSort.finishAnimation();
+                selectionSort.stop();
             }
         });
         window.setMinimumSize(new Dimension(760, 560));
@@ -169,6 +187,26 @@ public class Main {
     private void openPreview(String name, String chapter) {
         if ("Bubble Sort".equals(name)) {
             cardLayout.show(screens, "bubbleSort");
+            return;
+        }
+        if ("Queue".equals(name)) {
+            cardLayout.show(screens, "queue");
+            return;
+        }
+        if ("Merge Sort".equals(name)) {
+            cardLayout.show(screens, "mergeSort");
+            return;
+        }
+        if ("Selection Sort".equals(name)) {
+            cardLayout.show(screens, "selectionSort");
+            return;
+        }
+        if ("Stack".equals(name)) {
+            cardLayout.show(screens, "stack");
+            return;
+        }
+        if ("Linked List".equals(name)) {
+            cardLayout.show(screens, "linkedList");
             return;
         }
         previewTitle.setText(name);

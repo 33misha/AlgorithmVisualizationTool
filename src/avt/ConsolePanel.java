@@ -17,11 +17,12 @@ import java.util.concurrent.ExecutionException;
 class ConsolePanel extends JPanel {
     private final JTextArea output = new JTextArea();
     private final JTextField input = new JTextField();
-    private final JButton send = new JButton("Send");
-    private final JButton restart = new JButton("Restart");
+    private final JButton send = button("Send", true);
+    private final JButton restart = button("Restart", false);
     private final JLabel status = new JLabel("Ready");
-    private SwingWorker<Integer, String> session;
-    private volatile Process process;
+    private volatile SwingWorker<Integer, String> session;
+    private final Object processLock = new Object();
+    private Process process;
     private BufferedWriter inputWriter;
 
     ConsolePanel(Runnable onBack) {
@@ -31,7 +32,7 @@ class ConsolePanel extends JPanel {
         setBackground(background);
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        JButton back = new JButton("Back");
+        JButton back = button("Back", false);
         back.addActionListener(event -> onBack.run());
         restart.addActionListener(event -> startSession());
         JPanel navigation = new JPanel(new BorderLayout(12, 0));
@@ -50,9 +51,7 @@ class ConsolePanel extends JPanel {
         output.getAccessibleContext().setAccessibleName("Console output");
 
         input.setFont(output.getFont());
-        input.setBackground(background);
-        input.setForeground(text);
-        input.setCaretColor(text);
+        AppTheme.styleInput(input);
         input.getAccessibleContext().setAccessibleName("Console input");
         input.addActionListener(event -> submitInput());
         send.addActionListener(event -> submitInput());
@@ -63,7 +62,10 @@ class ConsolePanel extends JPanel {
         setInputEnabled(false);
 
         add(navigation, BorderLayout.NORTH);
-        add(new JScrollPane(output), BorderLayout.CENTER);
+        JScrollPane outputScroll = new JScrollPane(output);
+        AppTheme.styleScrollPane(outputScroll);
+        outputScroll.setBorder(null);
+        add(outputScroll, BorderLayout.CENTER);
         add(commandLine, BorderLayout.SOUTH);
     }
 
@@ -75,10 +77,10 @@ class ConsolePanel extends JPanel {
     }
 
     private void startSession() {
+        stopSession();
         output.setText("");
         input.setText("");
         status.setText("Console Playground - Running");
-        restart.setEnabled(false);
         setInputEnabled(false);
 
         // A separate JVM preserves System.in/out for the user's console code,
@@ -96,13 +98,15 @@ class ConsolePanel extends JPanel {
                         "-Dstderr.encoding=UTF-8", "-cp",
                         System.getProperty("java.class.path"), "avt.ConsolePlayground")
                         .redirectErrorStream(true).start();
-                process = child;
-                if (isCancelled()) {
-                    child.destroyForcibly();
-                    return -1;
+                synchronized (processLock) {
+                    if (isCancelled() || session != this) {
+                        child.destroyForcibly();
+                        return -1;
+                    }
+                    process = child;
                 }
                 SwingUtilities.invokeLater(() -> {
-                    if (!isCancelled()) {
+                    if (!isCancelled() && session == this) {
                         inputWriter = new BufferedWriter(new OutputStreamWriter(
                                 child.getOutputStream(), StandardCharsets.UTF_8));
                         setInputEnabled(true);
@@ -126,14 +130,21 @@ class ConsolePanel extends JPanel {
 
             @Override
             protected void process(List<String> chunks) {
-                append(String.join("", chunks));
+                if (session == this && !isCancelled()) {
+                    append(String.join("", chunks));
+                }
             }
 
             @Override
             protected void done() {
+                if (session != this) {
+                    return;
+                }
                 inputWriter = null;
                 setInputEnabled(false);
-                restart.setEnabled(true);
+                synchronized (processLock) {
+                    process = null;
+                }
                 try {
                     int exitCode = get();
                     status.setText(exitCode == 0 ? "Finished - Restart to run again"
@@ -179,11 +190,31 @@ class ConsolePanel extends JPanel {
         send.setEnabled(enabled);
     }
 
+    private static JButton button(String text, boolean primary) {
+        JButton button = new JButton(text);
+        button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
+        button.setForeground(AppTheme.TEXT);
+        button.setBackground(primary ? AppTheme.BLUE : AppTheme.PANEL);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(AppTheme.BORDER),
+                BorderFactory.createEmptyBorder(10, 18, 10, 18)));
+        return button;
+    }
+
     void stopSession() {
-        if (session != null) {
-            session.cancel(true);
+        SwingWorker<Integer, String> previous;
+        Process child;
+        synchronized (processLock) {
+            previous = session;
+            session = null;
+            child = process;
+            process = null;
         }
-        Process child = process;
+        inputWriter = null;
+        if (previous != null) {
+            previous.cancel(true);
+        }
         if (child != null && child.isAlive()) {
             child.destroyForcibly();
         }

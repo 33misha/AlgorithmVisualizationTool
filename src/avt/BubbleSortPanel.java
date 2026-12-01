@@ -82,6 +82,7 @@ class BubbleSortPanel extends JPanel {
         JPanel selection = transparent(new FlowLayout(FlowLayout.LEFT, 0, 0));
         selection.add(label("Example  ", 14, MUTED, false));
         presets.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+        AppTheme.styleComboBox(presets);
         presets.setPreferredSize(new Dimension(235, 32));
         presets.getAccessibleContext().setAccessibleName("Bubble sort example");
         presets.addActionListener(event -> resetExample());
@@ -101,6 +102,7 @@ class BubbleSortPanel extends JPanel {
         JScrollPane scroll = new JScrollPane(workspace,
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        AppTheme.styleScrollPane(scroll);
         scroll.setBorder(null);
         scroll.getViewport().setBackground(BACKGROUND);
         scroll.getVerticalScrollBar().setUnitIncrement(18);
